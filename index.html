@@ -1,0 +1,623 @@
+<!doctype html>
+<!--
+  U7 SPORTS - Single-file static site (HTML/CSS/JS) for GitHub Pages
+  ---------------------------------------------
+  - Mobile-first, dark themed, responsive
+  - WhatsApp integration: +91 7983468247
+  - Customization pricing logic stored in JS variables (editable via Admin Panel)
+  - Image placeholders (see comments) -> replace with real images in /assets/ or root
+
+  Image guide (place these files in the same folder or /assets/ and update src paths):
+    - logo.png                          (Navbar logo)
+    - hero-bats-1.jpg                   (Home card 1 - Customize Your Bat)
+    - hero-bats-2.jpg                   (Home card 2 - Standard Bat)
+    - hero-bats-3.jpg                   (Home card 3 - Sportsman Choice)
+    - hero-bats-4.jpg                   (Home card 4 - Champions Choice)
+    - bat-standard-1.png                (Product image white bg)
+    - bat-sportsman-sc-pro2.png        (Product image white bg)
+    - sweetspot-mid.svg                 (Minimal vector overlay for Mid-low)
+    - sweetspot-low.svg                 (Minimal vector overlay for Low)
+    - sweetspot-high.svg                (Minimal vector overlay for High)
+
+  Quickly generate simple placeholder images for demo (suggestion): use transparent PNGs for logos,
+  white-background product photos (1024x768) and small SVGs for sweet-spot overlays.
+
+  Admin panel (bottom-right floating button) allows editing pricing variables used across site.
+
+  To publish: upload this file as index.html to a GitHub Pages repo (branch: main) and add assets.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>U7 SPORTS — Custom Cricket Bats</title>
+  <meta name="description" content="U7 SPORTS — custom & premium cricket bats. Order via WhatsApp +91 7983468247" />
+  <style>
+    /* Basic Reset */
+    :root{
+      --bg:#050507; --surface:#0b0b0d; --muted:#9aa0a6; --accent-grad: linear-gradient(90deg,#8a2be2, #fff);
+      --glass: rgba(255,255,255,0.03);
+      --card-radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:linear-gradient(180deg,#040405 0%, #060608 100%); color:#fff; -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale; padding-bottom:80px;
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* Navbar */
+    .navbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;position:sticky;top:0;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px);z-index:40}
+    .nav-left{display:flex;align-items:center;gap:8px}
+    .hamburger{width:44px;height:44px;border-radius:10px;background:var(--glass);display:flex;align-items:center;justify-content:center}
+    .logo-wrap{display:flex;align-items:center;gap:8px}
+    .logo{height:36px;width:auto}
+    .brand{font-weight:700;letter-spacing:0.6px}
+
+    /* Gradient heading utility */
+    .grad-text{background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+    /* Home hero card scroller */
+    .hero{padding:18px 12px}
+    .scroller{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+    .card{min-width:76vw;max-width:720px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}
+    .card img{height:120px;width:auto;border-radius:8px;background:#fff;padding:6px}
+    .card .meta{flex:1}
+    .btn{display:inline-block;padding:8px 12px;border-radius:10px;background:#111;border:1px solid rgba(255,255,255,0.06)}
+
+    /* Responsive layout for pages */
+    .container{padding:12px}
+    h1,h2{margin:6px 0}
+    p{color:var(--muted);margin:6px 0 14px}
+
+    /* Customize page */
+    .option-group{background:var(--surface);padding:12px;border-radius:12px;margin-bottom:10px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#dfe6ea}
+    select,input[type=text],input[type=number]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff}
+    .radio-row{display:flex;gap:8px;flex-wrap:wrap}
+    .radio{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);cursor:pointer}
+    .radio.active{outline:2px solid rgba(138,43,226,0.25)}
+
+    /* Sticky confirm */
+    .sticky-confirm{position:fixed;left:0;right:0;bottom:0;padding:12px;display:flex;justify-content:center;gap:12px;background:linear-gradient(0deg,rgba(0,0,0,0.6),transparent)}
+    .confirm-btn{padding:12px 20px;border-radius:12px;background:linear-gradient(90deg,#8a2be2,#fff);color:#000;font-weight:700}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);z-index:200}
+    .modal.show{display:flex}
+    .modal-card{width:92%;max-width:760px;background:#071018;padding:16px;border-radius:12px}
+    table{width:100%;border-collapse:collapse}
+    td,th{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+
+    /* Product grid */
+    .products{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .prod{background:var(--surface);padding:10px;border-radius:10px}
+    .prod img{width:100%;height:160px;object-fit:contain;background:#fff;padding:8px;border-radius:8px}
+
+    /* About */
+    .about{background:var(--surface);padding:14px;border-radius:12px}
+
+    /* Admin floating */
+    .admin-btn{position:fixed;right:16px;bottom:90px;background:#0f0f12;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;z-index:300}
+    .admin-panel{position:fixed;right:12px;bottom:12px;width:320px;background:#071018;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);z-index:310;display:none}
+    .admin-panel.show{display:block}
+    .small{font-size:12px;color:var(--muted)}
+
+    @media(min-width:900px){
+      .card{min-width:420px}
+      .products{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="hamburger" id="hambBtn">☰</div>
+      <div class="logo-wrap">
+        <!-- Replace logo.png with your actual logo file -->
+        <img src="logo.png" alt="U7 SPORTS" class="logo" onerror="this.style.display='none'">
+        <div class="brand">U7 SPORTS</div>
+      </div>
+    </div>
+    <div style="text-align:center" class="brand grad-text">U7 SPORTS</div>
+    <div style="width:44px"></div>
+  </header>
+
+  <!-- MAIN PAGES (single page layout with sections) -->
+  <main>
+    <!-- HOME -->
+    <section id="home" class="hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 6px">
+        <h2 class="grad-text">Top Picks</h2>
+        <small class="small">Swipe →</small>
+      </div>
+      <div class="scroller" id="homeCards">
+        <article class="card" data-target="customize">
+          <img src="hero-bats-1.jpg" alt="Customize Your Bat" onerror="this.src='hero-bats-1.jpg'">
+          <div class="meta">
+            <h3>Customize Your Bat</h3>
+            <p class="small">Design your perfect bat — willow, weight, handle & more.</p>
+            <div style="margin-top:8px"><button class="btn" onclick="navigateTo('customize')">View</button></div>
+          </div>
+        </article>
+
+        <article class="card" data-target="shop-standard">
+          <img src="hero-bats-2.jpg" alt="Standard Bat" onerror="this.src='hero-bats-2.jpg'">
+          <div class="meta">
+            <h3>Standard Bat</h3>
+            <p class="small">Durable, game-ready bats — ready to ship.</p>
+            <div style="margin-top:8px"><button class="btn" onclick="navigateTo('shop-standard')">View</button></div>
+          </div>
+        </article>
+
+        <article class="card" data-target="shop-sportsman">
+          <img src="hero-bats-3.jpg" alt="Sportsman Choice" onerror="this.src='hero-bats-3.jpg'">
+          <div class="meta">
+            <h3>Sportsman Choice</h3>
+            <p class="small">Engineered for serious players.</p>
+            <div style="margin-top:8px"><button class="btn" onclick="navigateTo('shop-sportsman')">View</button></div>
+          </div>
+        </article>
+
+        <article class="card" data-target="shop-champions">
+          <img src="hero-bats-4.jpg" alt="Champions Choice" onerror="this.src='hero-bats-4.jpg'">
+          <div class="meta">
+            <h3>Champions Choice</h3>
+            <p class="small">Premium willow, elite performance.</p>
+            <div style="margin-top:8px"><button class="btn" onclick="navigateTo('shop-champions')">View</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CUSTOMIZE PAGE -->
+    <section id="customize" class="container" style="display:none">
+      <h2 class="grad-text">Customize Your Bat</h2>
+      <p class="small">Design your bat — live price updates below.</p>
+
+      <div class="option-group">
+        <label>Wood Type</label>
+        <div class="radio-row" id="woodOpts">
+          <div class="radio" data-value="kashmiri">Kashmiri Willow — ₹3000</div>
+          <div class="radio" data-value="english">English Willow — ₹7000</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="option-group">
+          <label>Weight</label>
+          <select id="weight">
+            <option>1100–1150g</option>
+            <option>1150–1180g</option>
+            <option>1180–1200g</option>
+            <option>1200–1250g</option>
+            <option>1250–1300g</option>
+            <option>1300–1350g</option>
+            <option>1350g+</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Bat Size</label>
+          <select id="size">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option selected>6</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="option-group">
+          <label>Handle Shape</label>
+          <div class="radio-row" id="handleShape">
+            <div class="radio" data-value="Oval">Oval</div>
+            <div class="radio" data-value="Round">Round</div>
+          </div>
+        </div>
+        <div class="option-group">
+          <label>Handle Thickness</label>
+          <div class="radio-row" id="handleThick">
+            <div class="radio" data-value="Thin">Thin</div>
+            <div class="radio" data-value="Medium">Medium</div>
+            <div class="radio" data-value="Thick">Thick</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="option-group">
+          <label>Handle Type</label>
+          <div class="radio-row" id="handleType">
+            <div class="radio" data-value="4-piece">4-piece</div>
+            <div class="radio" data-value="6-piece">6-piece</div>
+            <div class="radio" data-value="12-piece">12-piece</div>
+          </div>
+        </div>
+        <div class="option-group">
+          <label>Sweet Spot Position</label>
+          <div class="radio-row" id="sweetSpot">
+            <div class="radio" data-value="Mid-low">Mid-low</div>
+            <div class="radio" data-value="Low">Low</div>
+            <div class="radio" data-value="High">High</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="option-group">
+          <label>Toe Shape</label>
+          <div class="radio-row" id="toeShape">
+            <div class="radio" data-value="Semi">Semi</div>
+            <div class="radio" data-value="Square">Square</div>
+            <div class="radio" data-value="Round">Round</div>
+          </div>
+        </div>
+        <div class="option-group">
+          <label>Laser Engraving (max 15 chars)</label>
+          <input type="text" id="engraving" maxlength="15" placeholder="Enter text (optional)" />
+          <div class="small">Cost: ₹<span id="engraveCost">0</span></div>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <label>Finishing Services</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label><input type="checkbox" class="service" value="Oiling"> Oiling</label>
+          <label><input type="checkbox" class="service" value="Full Oiling"> Full Oiling</label>
+          <label><input type="checkbox" class="service" value="Knocking"> Knocking</label>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="option-group">
+          <label>Tape Options</label>
+          <div class="radio-row" id="tape">
+            <div class="radio" data-value="Fibre">Fibre</div>
+            <div class="radio" data-value="English">English</div>
+            <div class="radio" data-value="Premium English">Premium English</div>
+          </div>
+        </div>
+        <div class="option-group">
+          <label>Threading / Toe Guard / Extra Grip</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label><input type="radio" name="thread" value="Yes"> Threading Yes</label>
+            <label><input type="radio" name="thread" value="No" checked> No</label>
+            <label><input type="checkbox" id="toeGuard"> Toe Guard</label>
+            <label><input type="checkbox" id="extraGrip"> Extra Grip</label>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin:12px 0;display:flex;gap:12px;align-items:center">
+        <div style="flex:1">
+          <div class="small">Base Price: ₹<span id="basePrice">0</span></div>
+          <div class="small">Extras (₹ per option): ₹<span id="perExtra">99</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Estimated Final:</div>
+          <div style="font-weight:800;font-size:18px">₹<span id="finalPrice">0</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Standard Shop Page -->
+    <section id="shop-standard" class="container" style="display:none">
+      <h2 class="grad-text">Standard Bat</h2>
+      <p class="small">Ready-to-ship standard bats.</p>
+      <div class="products" id="standardProducts">
+        <!-- Example product cards. Replace images as needed. -->
+        <div class="prod">
+          <img src="bat-standard-1.png" alt="Standard Model 1" />
+          <h3>ST-100</h3>
+          <div class="small">Wood: Kashmiri | Weight: 1180–1200g</div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="buyProduct('Standard','ST-100','Kashmiri',4999)">Buy Now</button></div>
+        </div>
+        <div class="prod">
+          <img src="bat-standard-1.png" alt="Standard Model 2" />
+          <h3>ST-200</h3>
+          <div class="small">Wood: English | Weight: 1200–1250g</div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="buyProduct('Standard','ST-200','English',8999)">Buy Now</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sportsman Choice -->
+    <section id="shop-sportsman" class="container" style="display:none">
+      <h2 class="grad-text">Sportsman Choice</h2>
+      <p class="small">Engineered for serious players.</p>
+      <div class="products">
+        <div class="prod">
+          <img src="bat-sportsman-sc-pro2.png" alt="SC-Pro 2" />
+          <h3>SC-Pro 2</h3>
+          <div class="small">Wood: English | Weight: 1180–1200g</div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="buyProduct('Sportsman Choice','SC-Pro 2','English',10999)">Buy Now</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Champions Choice -->
+    <section id="shop-champions" class="container" style="display:none">
+      <h2 class="grad-text">Champions Choice</h2>
+      <p class="small">Premium willow, elite performance.</p>
+      <div class="products">
+        <div class="prod">
+          <img src="bat-sportsman-sc-pro2.png" alt="Champions Elite" />
+          <h3>CH-Elite X</h3>
+          <div class="small">Wood: English | Weight: 1250–1300g</div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="buyProduct('Champions Choice','CH-Elite X','English',14999)">Buy Now</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="container" style="display:none">
+      <h2 class="grad-text">About U7 SPORTS</h2>
+      <div class="about">
+        <h3>We craft bats that perform.</h3>
+        <p>At U7 SPORTS, we believe every cricketer deserves the perfect bat. From hand-picked willows to expert craftsmanship, our gear combines tradition with modern innovation. Trusted by beginners and professionals alike, we’re here to fuel your passion for the game.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Confirm Button for customize (visible when on customize) -->
+  <div class="sticky-confirm" id="stickyFooter" style="display:none">
+    <div style="flex:1;max-width:720px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div class="small">Estimated Final</div>
+        <div style="font-weight:800">₹<span id="footerPrice">0</span></div>
+      </div>
+      <div>
+        <button class="confirm-btn" id="confirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Summary -->
+  <div class="modal" id="summaryModal">
+    <div class="modal-card">
+      <h3>Order Summary</h3>
+      <table id="summaryTable">
+        <thead><tr><th>Option</th><th>Choice</th><th>Cost</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;align-items:center">
+        <div class="small">Total</div>
+        <div style="font-weight:900">₹<span id="modalTotal">0</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn" onclick="closeModal()">Close</button>
+        <button class="confirm-btn" id="sendWhats">Send Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin floating button & panel -->
+  <div class="admin-btn" id="adminBtn">⚙️ Admin</div>
+  <div class="admin-panel" id="adminPanel">
+    <h4>Admin - Pricing</h4>
+    <div class="small">Edit base prices and per-option values</div>
+    <div style="margin-top:8px">
+      <label class="small">Kashmiri Base (₹)</label>
+      <input type="number" id="adminKash" />
+      <label class="small">English Base (₹)</label>
+      <input type="number" id="adminEng" />
+      <label class="small">Per Custom Option (₹)</label>
+      <input type="number" id="adminPerExtra" />
+      <label class="small">Engrave Per Char (₹)</label>
+      <input type="number" id="adminEngraveChar" />
+      <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end">
+        <button class="btn" onclick="restoreDefaults()">Reset</button>
+        <button class="confirm-btn" onclick="saveAdmin()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Pricing variables (editable via admin panel) =====
+    const pricing = {
+      baseKash: 3000,
+      baseEng: 7000,
+      perOption: 99,
+      engravePerChar: 10
+    };
+
+    // ===== Utility & Navigation =====
+    const phone = '+917983468247'; // WhatsApp number
+    function showSection(id){
+      document.querySelectorAll('main section').forEach(s=>s.style.display='none');
+      document.getElementById(id).style.display = '';
+      // show sticky confirm only on customize
+      document.getElementById('stickyFooter').style.display = (id==='customize')? 'flex' : 'none';
+    }
+    function navigateTo(id){ showSection(id); window.scrollTo({top:0,behavior:'smooth'}); updatePrice(); }
+    document.querySelectorAll('.card .btn').forEach(b=>b.addEventListener('click',e=>{}));
+
+    // ===== Setup radio groups for easy selection =====
+    function setupRadios(parentId, defaultVal){
+      const parent = document.getElementById(parentId);
+      if(!parent) return;
+      parent.querySelectorAll('.radio').forEach(r=>{
+        r.addEventListener('click',()=>{
+          parent.querySelectorAll('.radio').forEach(x=>x.classList.remove('active'));
+          r.classList.add('active');
+          updatePrice();
+        });
+      });
+      // set default
+      const first = parent.querySelector('.radio'); if(first) first.classList.add('active');
+    }
+    ['woodOpts','handleShape','handleThick','handleType','sweetSpot','toeShape','tape'].forEach(k=>setupRadios(k));
+
+    // default selections for other radio-like elements
+    document.querySelectorAll('[name=thread]').forEach(x=>x.addEventListener('change',updatePrice));
+    document.querySelectorAll('.service').forEach(x=>x.addEventListener('change',updatePrice));
+    document.getElementById('engraving').addEventListener('input',()=>{ updateEngrave(); updatePrice(); });
+
+    function getSelected(parentId){ const p=document.getElementById(parentId); if(!p) return null; const a=p.querySelector('.radio.active'); return a? a.dataset.value : null; }
+
+    // Update engraving cost
+    function updateEngrave(){ const txt = document.getElementById('engraving').value || ''; const cost = txt.length * pricing.engravePerChar; document.getElementById('engraveCost').innerText = cost; }
+
+    // Price calculation logic
+    function updatePrice(){
+      const wood = getSelected('woodOpts') || 'kashmiri';
+      const base = (wood==='english')? pricing.baseEng: pricing.baseKash;
+      document.getElementById('basePrice').innerText = base;
+
+      // count extras (every customization except engraving) -> simple heuristic: number of radio groups + checkboxes selected
+      let extrasCount = 0;
+      // groups: weight, size, handleShape, handleThick, handleType, sweetSpot, toeShape, tape, threading, toeGuard, extraGrip, services (each service counts)
+      extrasCount += 1; // weight
+      extrasCount += 1; // size
+      extrasCount += (getSelected('handleShape')?1:0);
+      extrasCount += (getSelected('handleThick')?1:0);
+      extrasCount += (getSelected('handleType')?1:0);
+      extrasCount += (getSelected('sweetSpot')?1:0);
+      extrasCount += (getSelected('toeShape')?1:0);
+      extrasCount += (getSelected('tape')?1:0);
+      extrasCount += (document.querySelector('[name=thread]:checked')?.value === 'Yes')?1:0;
+      extrasCount += document.getElementById('toeGuard').checked?1:0;
+      extrasCount += document.getElementById('extraGrip').checked?1:0;
+      // services
+      document.querySelectorAll('.service:checked').forEach(s=>extrasCount++);
+
+      const extrasCost = extrasCount * pricing.perOption;
+      const engravingText = document.getElementById('engraving').value || '';
+      const engravingCost = engravingText.length * pricing.engravePerChar;
+      const final = base + extrasCost + engravingCost;
+
+      document.getElementById('perExtra').innerText = pricing.perOption;
+      document.getElementById('finalPrice').innerText = final;
+      document.getElementById('footerPrice').innerText = final;
+      document.getElementById('modalTotal').innerText = final;
+      document.getElementById('basePrice').innerText = base;
+      document.getElementById('finalPrice').innerText = final;
+
+      // live summary table body
+      const tbody = document.querySelector('#summaryTable tbody');
+      tbody.innerHTML = '';
+      addRow(tbody,'Wood', (wood==='english')? 'English Willow' : 'Kashmiri Willow', '₹'+base);
+      addRow(tbody,'Weight', document.getElementById('weight').value, '—');
+      addRow(tbody,'Size', document.getElementById('size').value, '—');
+      addRow(tbody,'Handle Shape', getSelected('handleShape') || '-', '—');
+      addRow(tbody,'Handle Thickness', getSelected('handleThick') || '-', '—');
+      addRow(tbody,'Handle Type', getSelected('handleType') || '-', '—');
+      addRow(tbody,'Sweet Spot', getSelected('sweetSpot') || '-', '—');
+      addRow(tbody,'Toe Shape', getSelected('toeShape') || '-', '—');
+      const services = Array.from(document.querySelectorAll('.service:checked')).map(x=>x.value).join(', ') || 'None';
+      addRow(tbody,'Services', services, '—');
+      addRow(tbody,'Tape', getSelected('tape')|| '-', '—');
+      addRow(tbody,'Threading', document.querySelector('[name=thread]:checked')?.value || 'No', '—');
+      addRow(tbody,'Toe Guard', document.getElementById('toeGuard').checked ? 'Yes' : 'No', '—');
+      addRow(tbody,'Extra Grip', document.getElementById('extraGrip').checked ? 'Yes' : 'No', '—');
+      addRow(tbody,'Engraving', engravingText ? `"${engravingText}" (₹${engravingCost})` : 'None', engravingCost? '₹'+engravingCost : '—');
+      addRow(tbody,'Extras Subtotal', `${extrasCount} options`, '₹'+extrasCost);
+      addRow(tbody,'Final Price', '', '₹'+final);
+
+      function addRow(tbody,l,r,c){ const tr=document.createElement('tr'); tr.innerHTML=`<td>${l}</td><td>${r}</td><td>${c}</td>`; tbody.appendChild(tr); }
+    }
+
+    // initial update
+    updateEngrave(); updatePrice();
+
+    // Confirm button behaviour
+    document.getElementById('confirmBtn').addEventListener('click',()=>{ document.getElementById('summaryModal').classList.add('show'); });
+    function closeModal(){ document.getElementById('summaryModal').classList.remove('show'); }
+    window.closeModal = closeModal;
+
+    // Send WhatsApp prefilled message (customize flow)
+    document.getElementById('sendWhats').addEventListener('click',()=>{
+      const lines = [];
+      lines.push('U7 SPORTS – Custom Bat Order');
+      const wood = getSelected('woodOpts') === 'english' ? 'English Willow' : 'Kashmiri Willow';
+      lines.push('Wood: ' + wood);
+      lines.push('Base Price: ₹' + ((getSelected('woodOpts')==='english')? pricing.baseEng : pricing.baseKash));
+      lines.push('Weight: ' + document.getElementById('weight').value);
+      lines.push('Bat Size: ' + document.getElementById('size').value);
+      lines.push('Handle Shape: ' + (getSelected('handleShape')||'-'));
+      lines.push('Handle Thickness: ' + (getSelected('handleThick')||'-'));
+      lines.push('Handle Type: ' + (getSelected('handleType')||'-'));
+      lines.push('Sweet Spot: ' + (getSelected('sweetSpot')||'-'));
+      lines.push('Toe Shape: ' + (getSelected('toeShape')||'-'));
+      const engraving = document.getElementById('engraving').value || '';
+      if(engraving) lines.push('Laser Engraving: "' + engraving + '" (₹' + (engraving.length*pricing.engravePerChar) + ')'); else lines.push('Laser Engraving: None');
+      const services = Array.from(document.querySelectorAll('.service:checked')).map(x=>x.value);
+      lines.push('Services: ' + (services.length? services.join(', ') : 'None'));
+      lines.push('Tape: ' + (getSelected('tape')||'-'));
+      lines.push('Threading: ' + (document.querySelector('[name=thread]:checked')?.value || 'No'));
+      lines.push('Toe Guard: ' + (document.getElementById('toeGuard').checked ? 'Yes' : 'No'));
+      lines.push('Extra Grip: ' + (document.getElementById('extraGrip').checked ? 'Yes' : 'No'));
+      lines.push('Final Price: ₹' + document.getElementById('modalTotal').innerText);
+
+      const msg = encodeURIComponent(lines.join('\n'));
+      const wa = `https://wa.me/${phone.replace(/[+\s]/g,'') }?text=${msg}`;
+      window.open(wa,'_blank');
+    });
+
+    // Product buy via WhatsApp
+    function buyProduct(category, model, wood, price){
+      const lines = [
+        'U7 SPORTS – Product Order',
+        'Category: ' + category,
+        'Model: ' + model,
+        'Wood: ' + wood,
+        'Price: ₹' + price
+      ];
+      const wa = `https://wa.me/${phone.replace(/[+\s]/g,'')}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(wa,'_blank');
+    }
+    window.buyProduct = buyProduct;
+
+    // Simple hamburger routing (single-page sections)
+    document.getElementById('hambBtn').addEventListener('click',()=>{
+      const menu = ['home','customize','shop-standard','shop-sportsman','shop-champions','about'];
+      const choice = prompt('Go to: home, customize, shop-standard, shop-sportsman, shop-champions, about','home');
+      if(choice && menu.includes(choice)) navigateTo(choice);
+    });
+
+    // Admin panel behaviour
+    document.getElementById('adminBtn').addEventListener('click',()=>{
+      document.getElementById('adminPanel').classList.toggle('show');
+      // populate inputs
+      document.getElementById('adminKash').value = pricing.baseKash;
+      document.getElementById('adminEng').value = pricing.baseEng;
+      document.getElementById('adminPerExtra').value = pricing.perOption;
+      document.getElementById('adminEngraveChar').value = pricing.engravePerChar;
+    });
+    function saveAdmin(){
+      pricing.baseKash = Number(document.getElementById('adminKash').value) || pricing.baseKash;
+      pricing.baseEng = Number(document.getElementById('adminEng').value) || pricing.baseEng;
+      pricing.perOption = Number(document.getElementById('adminPerExtra').value) || pricing.perOption;
+      pricing.engravePerChar = Number(document.getElementById('adminEngraveChar').value) || pricing.engravePerChar;
+      alert('Saved pricing updates');
+      updatePrice();
+    }
+    window.saveAdmin = saveAdmin;
+    function restoreDefaults(){ if(confirm('Restore default pricing?')){ pricing.baseKash=3000; pricing.baseEng=7000; pricing.perOption=99; pricing.engravePerChar=10; updatePrice(); alert('Defaults restored'); }}
+    window.restoreDefaults = restoreDefaults;
+
+    // tiny helper: update price when selects change
+    document.getElementById('weight').addEventListener('change',updatePrice);
+    document.getElementById('size').addEventListener('change',updatePrice);
+
+    // initial view
+    showSection('home');
+
+    // Accessibility / small niceties: click outside modal to close
+    document.getElementById('summaryModal').addEventListener('click', (e)=>{ if(e.target.classList.contains('modal')) closeModal(); });
+
+    // set active classes for demo on load
+    document.querySelectorAll('.radio').forEach(r=>{ if(r.classList.contains('active')) r.scrollIntoView({inline:'center'}); });
+
+  </script>
+</body>
+</html>
